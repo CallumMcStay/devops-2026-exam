@@ -1,39 +1,30 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: planets-api
+  name: redis-depl
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
-      app: planets-pod
+      app: redis-pod
   template:
     metadata:
       labels:
-        app: planets-pod
+        app: redis-pod
     spec:
       containers:
-      - image: doconnor/rust-api:1.0-amd64
-        name: express
-        env:
-        - name: MONGODB_URI
-          value: "mongodb://admin:secret@mongo-0.mongo-svc:27017/"
-        - name: REDIS_URI
-          value: "redis://my-redis"
-        - name: ENABLE_WRITING_HANDLERS
-          value: "false"
-        - name: RUST_LOG
-          value: "debug"
+      - image: redis:latest
+        name: redis
 ---
 
 apiVersion: v1
 kind: Service
 metadata:
-  name: planets-svc
+  name: my-redis
 spec:
   ports:
-  - port: 9000
+  - port: 6379
     protocol: TCP
-    targetPort: 9000
+    targetPort: 6379
   selector:
-    app: planets-pod
+    app: redis-pod
